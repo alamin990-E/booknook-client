@@ -2,6 +2,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { ThemeProvider } from "next-themes";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,7 +16,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata = {
   title: "BookNook | Home",
-  description: "A small community online library to add, borrow, and return books.",
+  description:
+    "A small community online library to add, borrow, and return books.",
 };
 
 export default function RootLayout({ children }) {
@@ -26,9 +28,15 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <Navbar></Navbar>
-        <main className="px-4 flex-1">{children}</main>
-        <Footer></Footer>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+        >
+          <Navbar></Navbar>
+          <main className="px-4 flex-1">{children}</main>
+          <Footer></Footer>
+        </ThemeProvider>
       </body>
     </html>
   );

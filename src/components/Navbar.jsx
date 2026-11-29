@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import React, { useState } from "react";
 import Link from "next/link";
 import { RxHamburgerMenu } from "react-icons/rx";
@@ -9,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const Navbar = () => {
+  const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
 
   const navMenu = () => (
@@ -112,6 +114,7 @@ const Navbar = () => {
           {/* Dark / Light Theme Icon */}
           <button
             type="button"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             aria-label="Toggle theme"
             className={cn(
               buttonVariants({ variant: "outline", size: "icon" }),
