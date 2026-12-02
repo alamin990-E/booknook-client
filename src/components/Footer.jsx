@@ -18,12 +18,12 @@ const Footer = () => {
           <div className="mx-auto flex max-w-sm flex-col items-center text-center sm:mx-0 sm:items-start sm:text-left lg:col-span-4">
             <Link
               href="/"
-              className="font-heading flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl"
+              className="font-heading flex items-center gap-1.5 font-bold tracking-tight"
             >
-              <span className="text-[22px] leading-none text-[#F97316]">
+              <span className="text-[28px] leading-none text-[#F97316]">
                 🕮︎
               </span>
-              <span>
+              <span className ="text-[20px] sm:text-[22px]">
                 <span className="text-slate-900 dark:text-white">Book</span>
                 <span className="text-[#F97316]">Nook</span>
               </span>
