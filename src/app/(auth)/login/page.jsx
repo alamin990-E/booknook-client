@@ -4,9 +4,53 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 
 const LoginPage = () => {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const user = Object.fromEntries(formData.entries());
+
+    try {
+      setLoading(true);
+
+      const { data, error } = await authClient.signIn.email({
+        ...user,
+        callbackURL: "/",
+      });
+
+      if (error) {
+        return toast.error(
+          error.message || "Invalid email or password. Please try again!",
+        );
+      }
+
+      if (data) {
+        toast.success("Logged in successfully!");
+        router.push("/");
+        router.refresh();
+      }
+    } catch (error) {
+      toast.error("Something went wrong! Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+    });
+  };
 
   return (
     <section className="flex min-h-[calc(100vh-80px)] items-center justify-center px-3 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -22,7 +66,7 @@ const LoginPage = () => {
           </p>
         </div>
         {/* Login page Form */}
-        <form className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
+        <form onSubmit={handleLogin} className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
           {/* Email */}
           <div className="form-control">
             <label className="label pb-1.5 pt-0">
@@ -32,6 +76,8 @@ const LoginPage = () => {
             </label>
             <input
               type="email"
+              name="email"
+              required
               placeholder="you@example.com"
               className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
             />
@@ -46,6 +92,8 @@ const LoginPage = () => {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
+                name="password"
+                required
                 placeholder="Enter your password"
                 className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white pr-10 text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
@@ -63,7 +111,10 @@ const LoginPage = () => {
             </div>
             {/* Forget Password */}
             <div className="mt-1.5 flex justify-end">
-              <span className="cursor-pointer text-xs font-medium text-[#F97316] hover:underline">
+              <span
+                onClick={() => toast.error("Forgot password feature coming soon!")}
+                className="cursor-pointer text-xs font-medium text-[#F97316] hover:underline"
+              >
                 Forget Password?
               </span>
             </div>
@@ -71,9 +122,10 @@ const LoginPage = () => {
           {/* Login Button */}
           <button
             type="submit"
+            disabled={loading}
             className="custom-btn btn-original mt-2 w-full py-2.5 text-sm sm:py-3"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
         {/* Divider */}
@@ -87,6 +139,7 @@ const LoginPage = () => {
         {/* Google Login Button */}
         <button
           type="button"
+          onClick={handleGoogleLogin}
           className="custom-btn btn-outline-custom w-full py-2 text-xs sm:py-2.5 sm:text-sm"
         >
           <FcGoogle className="mr-2 inline-block size-4 align-middle sm:size-5" />

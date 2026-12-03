@@ -6,10 +6,13 @@ import Link from "next/link";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { FiSun, FiMoon } from "react-icons/fi";
 import NavLinks from "./NavLinks";
+import UserDropdown from "./UserDropdown";
+import { authClient } from "@/lib/auth-client";
 
 const Navbar = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
 
   const navMenu = () => (
     <>
@@ -42,54 +45,58 @@ const Navbar = () => {
   );
 
   return (
-    <nav className="sticky top-0 z-50 border-b px-4 py-4 border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F172A]">
-      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between">
+    <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white px-3 py-3.5 sm:px-4 sm:py-4 dark:border-white/10 dark:bg-[#0F172A]">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between gap-2">
         {/* Hamburger & Logo */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           {/* Mobile Hamburger */}
-          <div className="text-slate-700 dark:text-slate-200 md:hidden">
+          <div className="shrink-0 text-slate-700 md:hidden dark:text-slate-200">
             <RxHamburgerMenu
               onClick={() => setOpen(!open)}
-              className="size-6 cursor-pointer sm:size-7"
+              className="size-6 cursor-pointer"
             />
           </div>
 
           {/* Hamburger Dropdown Menu */}
           {open && (
-            <div className="absolute top-full left-4 mt-2 flex w-53 flex-col rounded-[5px] border border-slate-200 bg-white p-4 text-sm shadow-xl dark:border-white/10 dark:bg-[#13161D] md:hidden">
+            <div className="dark:bg-[#13161D] absolute top-full left-0 mt-2 flex w-56 flex-col rounded-[5px] border border-slate-200 bg-white p-4 text-sm shadow-xl md:hidden dark:border-white/10">
               <ul className="flex flex-col gap-1.5 py-1">{navMenu()}</ul>
 
               {/* Dropdown Login & SignUp Buttons */}
-              <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-white/10 sm:hidden">
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="btn btn-primary w-full justify-center py-2"
-                >
-                  Log In
-                </Link>
+              {!isPending && !session?.user && (
+                <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 sm:hidden dark:border-white/10">
+                  <Link href="/login">
+                    <button
+                      onClick={() => setOpen(false)}
+                      className="custom-btn btn-outline-custom px-3.5 py-2 sm:px-4"
+                    >
+                      Log In
+                    </button>
+                  </Link>
 
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="btn btn-primary w-full justify-center py-2"
-                >
-                  Sign Up
-                </Link>
-              </div>
+                  <Link href="/register">
+                    <button
+                      onClick={() => setOpen(false)}
+                      className="custom-btn btn-original px-3.5 py-2 sm:px-4"
+                    >
+                      Register
+                    </button>
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
           {/* Logo */}
-          <div className="absolute left-1/2 -translate-x-1/2 sm:left-[41%] md:static md:translate-x-0">
+          <div className="min-w-0 sm:absolute sm:left-[40%] sm:-translate-x-1/2 md:static md:translate-x-0">
             <Link
               href="/"
-              className="font-heading flex items-center gap-1.25 font-bold tracking-tight"
+              className="font-heading flex items-center gap-1 font-bold tracking-tight"
             >
-              <span className="text-[30px] leading-none text-[#F97316] sm:text-3xl">
+              <span className="text-2xl leading-none text-[#F97316] sm:text-3xl">
                 🕮︎
               </span>
-              <span className="text-[22px] sm:text-2xl">
+              <span className="truncate text-lg sm:text-2xl">
                 <span className="text-slate-900 dark:text-white">Book</span>
                 <span className="text-[#F97316]">Nook</span>
               </span>
@@ -103,7 +110,7 @@ const Navbar = () => {
         </ul>
 
         {/* Theme Icon, Login & SignUp Buttons */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           {/* Dark / Light Theme Icon */}
           <button
             type="button"
@@ -111,26 +118,32 @@ const Navbar = () => {
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
             aria-label="Toggle theme"
-            className="btn btn-square h-9 w-9 min-h-0 cursor-pointer rounded-[5px] border border-slate-200 bg-transparent text-slate-700 shadow-none hover:border-[#F97316] hover:bg-orange-50 hover:text-[#F97316] dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#F97316]"
+            className="btn btn-square h-8 w-8 min-h-0 cursor-pointer rounded-[5px] border border-slate-200 bg-transparent text-slate-700 shadow-none hover:border-[#F97316] hover:bg-orange-50 hover:text-[#F97316] sm:h-9 sm:w-9 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#F97316]"
           >
             <FiSun className="hidden size-4 dark:block" />
             <FiMoon className="size-4 dark:hidden" />
           </button>
 
           {/* Desktop Login & SignUp Buttons */}
-          <div className="hidden items-center gap-2 sm:flex sm:gap-2.5">
-            <Link href="/login">
-              <button className="custom-btn btn-outline-custom px-3.5 py-2 sm:px-4">
-                Log In
-              </button>
-            </Link>
+          {isPending ? (
+            <div className="h-8 w-8 animate-pulse rounded-full bg-slate-200 sm:h-9 sm:w-9 dark:bg-white/10"></div>
+          ) : session?.user ? (
+            <UserDropdown user={session.user} />
+          ) : (
+            <div className="hidden items-center gap-2 sm:flex sm:gap-2.5">
+              <Link href="/login">
+                <button className="custom-btn btn-outline-custom px-3.5 py-2 sm:px-4">
+                  Log In
+                </button>
+              </Link>
 
-            <Link href="/register">
-              <button className="custom-btn btn-original px-3.5 py-2 sm:px-4">
-                Register
-              </button>
-            </Link>
-          </div>
+              <Link href="/register">
+                <button className="custom-btn btn-original px-3.5 py-2 sm:px-4">
+                  Register
+                </button>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </nav>
