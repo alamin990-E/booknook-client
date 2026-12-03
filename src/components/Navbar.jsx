@@ -43,8 +43,8 @@ const Navbar = () => {
   );
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F172A]">
-      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <nav className="sticky top-0 z-50 border-b px-4 py-4 border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F172A]">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between">
         {/* Hamburger & Logo */}
         <div className="flex shrink-0 items-center gap-2">
           {/* Mobile Hamburger */}
@@ -62,21 +62,16 @@ const Navbar = () => {
 
               {/* Dropdown LogIn Button & SignUp Button */}
               <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-white/10 sm:hidden">
-                <Button
-                  href="/login"
-                  variant="outline"
-                  onClick={() => setOpen(false)}
-                  className="w-full justify-center py-2"
-                >
-                  Log In
-                </Button>
-                <Button
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="w-full justify-center py-2"
-                >
-                  Sign Up
-                </Button>
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  <Button outline className="w-full justify-center py-2">
+                    Log In
+                  </Button>
+                </Link>
+                <Link href="/register" onClick={() => setOpen(false)}>
+                  <Button className="w-full justify-center py-2">
+                    Sign Up
+                  </Button>
+                </Link>
               </div>
             </div>
           )}
@@ -120,16 +115,16 @@ const Navbar = () => {
 
           {/* LogIn & SignUp Button */}
           <div className="hidden items-center gap-2 sm:flex sm:gap-2.5">
-            <Button
-              href="/login"
-              variant="outline"
-              className="px-3.5 py-2 sm:px-4"
-            >
-              Log In
-            </Button>
-            <Button href="/register" className="px-3.5 py-2 sm:px-4">
-              Sign Up
-            </Button>
+            <Link href="/login">
+              <Button outline className="px-3.5 py-2 sm:px-4">
+                Log In
+              </Button>
+            </Link>
+            <Link href="/register">
+              <Button className="px-3.5 py-2 sm:px-4">
+                Sign Up
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
