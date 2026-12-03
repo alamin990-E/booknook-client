@@ -14,7 +14,7 @@ const UserDropdown = (props) => {
   const [imgError, setImgError] = useState(false);
 
   
-// if no image show two word of name
+// if no image show two letter of name
   const initials = user?.name ? user.name.trim().slice(0, 2).toUpperCase() : "U";
 
   const handleLogout = async () => {

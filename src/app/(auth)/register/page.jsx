@@ -68,7 +68,7 @@ const RegisterPage = () => {
   };
 
   return (
-    <section className="flex min-h-[calc(100vh-80px)] items-center justify-center px-3 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <section className="flex min-h-screen items-center justify-center py-8 sm:py-12 ">
       <div className="w-full max-w-sm rounded-xl border border-slate-200/80 bg-white/95 p-5 shadow-xl backdrop-blur-sm sm:max-w-md sm:rounded-2xl sm:p-7 md:p-9 dark:border-white/10 dark:bg-[#0F172A]/95">
         {/* Register page Tittle */}
         <div className="text-center">
