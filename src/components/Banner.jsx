@@ -4,7 +4,6 @@ import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
 import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
-import Button from "@/components/ui/button";
 
 import Banner1 from "../../public/assets/banner1.jpg";
 import Banner2 from "../../public/assets/banner2.jpg";
@@ -43,7 +42,7 @@ const slides = [
 
 const BannerSlider = () => {
   return (
-    <section className="mx-auto my-6 w-full max-w-7xl">
+    <section className="mx-auto my-10 w-full max-w-7xl">
       <div className="relative overflow-hidden rounded-[10px] shadow-lg">
         {/* Swiper Slider */}
         <Swiper
@@ -96,9 +95,9 @@ const BannerSlider = () => {
 
                     {/* Banner Button */}
                     <Link href="/books">
-                      <Button className="px-6 py-3 text-sm mt-8 sm:text-base">
+                      <button className="custom-btn btn-original mt-8 px-6 py-3 text-sm sm:text-base">
                         Browse Books
-                      </Button>
+                      </button>
                     </Link>
                   </div>
                 </div>

@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "next-themes";
+import { Toaster } from "react-hot-toast";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -27,7 +28,7 @@ export default function RootLayout({ children }) {
       className={`${inter.variable} ${plusJakartaSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#FFF7ED] dark:bg-[#111827]">
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
           <Navbar></Navbar>
           <main className="px-4 flex-1">{children}</main>
           <Footer></Footer>
+           <Toaster position="top-right" reverseOrder={false} />
         </ThemeProvider>
       </body>
     </html>

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { FiSun, FiMoon } from "react-icons/fi";
 import NavLinks from "./NavLinks";
-import Button from "@/components/ui/button";
 
 const Navbar = () => {
   const { resolvedTheme, setTheme } = useTheme();
@@ -60,17 +59,22 @@ const Navbar = () => {
             <div className="absolute top-full left-4 mt-2 flex w-53 flex-col rounded-[5px] border border-slate-200 bg-white p-4 text-sm shadow-xl dark:border-white/10 dark:bg-[#13161D] md:hidden">
               <ul className="flex flex-col gap-1.5 py-1">{navMenu()}</ul>
 
-              {/* Dropdown LogIn Button & SignUp Button */}
+              {/* Dropdown Login & SignUp Buttons */}
               <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-white/10 sm:hidden">
-                <Link href="/login" onClick={() => setOpen(false)}>
-                  <Button outline className="w-full justify-center py-2">
-                    Log In
-                  </Button>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-primary w-full justify-center py-2"
+                >
+                  Log In
                 </Link>
-                <Link href="/register" onClick={() => setOpen(false)}>
-                  <Button className="w-full justify-center py-2">
-                    Sign Up
-                  </Button>
+
+                <Link
+                  href="/register"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-primary w-full justify-center py-2"
+                >
+                  Sign Up
                 </Link>
               </div>
             </div>
@@ -98,7 +102,7 @@ const Navbar = () => {
           {navMenu()}
         </ul>
 
-        {/* Theme Icon, LogIn & SignUp Buttons */}
+        {/* Theme Icon, Login & SignUp Buttons */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           {/* Dark / Light Theme Icon */}
           <button
@@ -113,17 +117,18 @@ const Navbar = () => {
             <FiMoon className="size-4 dark:hidden" />
           </button>
 
-          {/* LogIn & SignUp Button */}
+          {/* Desktop Login & SignUp Buttons */}
           <div className="hidden items-center gap-2 sm:flex sm:gap-2.5">
             <Link href="/login">
-              <Button outline className="px-3.5 py-2 sm:px-4">
+              <button className="custom-btn btn-outline-custom px-3.5 py-2 sm:px-4">
                 Log In
-              </Button>
+              </button>
             </Link>
+
             <Link href="/register">
-              <Button className="px-3.5 py-2 sm:px-4">
-                Sign Up
-              </Button>
+              <button className="custom-btn btn-original px-3.5 py-2 sm:px-4">
+                Register
+              </button>
             </Link>
           </div>
         </div>
