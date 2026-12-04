@@ -15,11 +15,11 @@
 
 @layer components {
   .section-heading {
-    @apply font-heading text-[25px] sm:text-[30px] md:text-[35px]  tracking-wide font-extrabold text-slate-800 dark:text-white;
+    @apply font-heading text-[24px] sm:text-[30px] md:text-[36px]  tracking-wide font-extrabold text-slate-800 dark:text-white;
   }
 
   .section-text {
-    @apply  max-w-2xl text-[14px] leading-relaxed text-slate-500 dark:text-slate-300;
+    @apply  max-w-2xl text-[12px] sm:text-[14px] leading-relaxed text-slate-500 dark:text-slate-300;
   }
 }
 
