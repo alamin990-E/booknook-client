@@ -1,16 +1,75 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { authClient } from "../../lib/auth-client";
 import Image from "next/image";
+import toast from "react-hot-toast";
+
+const initialFormData = {
+  title: "",
+  author: "",
+  category: "Fiction",
+  totalCopies: 1,
+  description: "",
+  image: "",
+  userName: "",
+  userEmail: "",
+};
 
 const AddBookPage = () => {
   const { data: session } = authClient.useSession();
-  const [previewImage, setPreviewImage] = useState(null);
-  const fileInputRef = useRef(null);
   const user = session?.user;
+
+  const [formData, setFormData] = useState(initialFormData);
+  const [previewImage, setPreviewImage] = useState("");
+
+  const update = (field, value) => {
+    setFormData((current) => {
+      const updatedData = { ...current, [field]: value };
+
+      return updatedData;
+    });
+  };
+
   const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-    setPreviewImage(file ? URL.createObjectURL(file) : null);
+    const url = e.target.value;
+    update("image", url);
+    setPreviewImage(url);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      ...formData,
+      totalCopies: Number(formData.totalCopies) || 1,
+      userName: user?.name || "",
+      userEmail: user?.email || "",
+      addedAt: new Date().toISOString(),
+    };
+
+    try {
+      const res = await fetch(`http://localhost:8000/books`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json();
+      console.log(result);
+
+      if (res.ok && result.insertedId) {
+        toast.success("Book added successfully!");
+        setFormData(initialFormData);
+        setPreviewImage("");
+      } else {
+        toast.error("Failed to add book!");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong!");
+    }
   };
 
   return (
@@ -25,7 +84,7 @@ const AddBookPage = () => {
 
       {/* Form Card */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8 md:p-10 dark:border-white/10 dark:bg-[#0F172A]">
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Book Title & Author Name */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             <div>
@@ -35,6 +94,9 @@ const AddBookPage = () => {
               <input
                 type="text"
                 name="title"
+                required
+                value={formData.title}
+                onChange={(e) => update("title", e.target.value)}
                 placeholder="Enter book title"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
@@ -47,6 +109,9 @@ const AddBookPage = () => {
               <input
                 type="text"
                 name="author"
+                required
+                value={formData.author}
+                onChange={(e) => update("author", e.target.value)}
                 placeholder="Enter author name"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
@@ -61,7 +126,9 @@ const AddBookPage = () => {
               </label>
               <select
                 name="category"
-                defaultValue="Fiction"
+                value={formData.category}
+                required
+                onChange={(e) => update("category", e.target.value)}
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               >
                 <option value="Fiction">Fiction</option>
@@ -79,7 +146,9 @@ const AddBookPage = () => {
               <input
                 type="number"
                 name="totalCopies"
-                defaultValue={1}
+                value={formData.totalCopies}
+                required
+                onChange={(e) => update("totalCopies", e.target.value)}
                 min={1}
                 placeholder="1"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -94,57 +163,58 @@ const AddBookPage = () => {
             </label>
             <textarea
               name="description"
+              value={formData.description}
+              required
+              onChange={(e) => update("description", e.target.value)}
               rows={4}
               placeholder="Write a brief summary of the book..."
               className="input input-bordered rounded-[7px] h-20 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
             ></textarea>
           </div>
 
-          {/* Book Image */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Book Cover Image
-            </label>
+          {/* Book Image URL & Side Image Box */}
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12 sm:gap-5">
+            <div className="sm:col-span-7">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                Book Cover Image URL
+              </label>
 
-            <div className="relative flex items-center">
               <input
-                ref={fileInputRef}
-                type="file"
+                type="url"
                 name="image"
+                value={formData.image}
                 onChange={handleImageChange}
-                accept="image/*"
-                className="file-input file-input-bordered rounded-[7px] h-11 w-full pr-10 border-slate-300 bg-white text-slate-700 focus:border-[#F97316] focus:outline-none file:mr-3 file:border-0 file:bg-[#F97316] file:px-4 file:text-white file:font-medium hover:file:bg-[#EA580C] dark:border-slate-800 dark:bg-[#131C31] dark:text-white dark:focus:border-[#F97316]"
+                placeholder="Enter book cover image URL"
+                className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
-
-              {previewImage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewImage(null);
-                    if (fileInputRef.current) fileInputRef.current.value = "";
-                  }}
-                  className="cursor-pointer absolute right-3 text-slate-500 hover:text-[#F97316]"
-                >
-                  ✕
-                </button>
-              )}
             </div>
 
-            {previewImage && (
-              <div className="mt-4">
-                <Image
-                  src={previewImage}
-                  alt="Book Cover Preview"
-                  width={128}
-                  height={160}
-                  unoptimized
-                  className="h-40 w-full rounded-lg border border-slate-200 dark:border-white/15 object-cover"
-                />
+            {/* Side Image Box */}
+            <div className="sm:col-span-5">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                Image Preview
+              </label>
+
+              <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 p-2 dark:border-white/15 dark:bg-[#131C31]">
+                {previewImage ? (
+                  <Image
+                    src={previewImage}
+                    alt="Book Cover Preview"
+                    width={240}
+                    height={320}
+                    unoptimized
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-xs text-slate-400 dark:text-slate-500">
+                    No image selected
+                  </span>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
-          {/* User Name & User Email  */}
+          {/* User Name & User Email */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -155,7 +225,7 @@ const AddBookPage = () => {
                 name="userName"
                 value={user?.name || ""}
                 readOnly
-                placeholder="Write a brief summary of the book..."
+                placeholder="User name"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
             </div>

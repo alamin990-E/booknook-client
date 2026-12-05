@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
+import LoadingSpinner from "@/components/Loading";
 
 const MyProfilePage = () => {
   const { data: session, isPending } = authClient.useSession();
@@ -14,15 +15,9 @@ const MyProfilePage = () => {
   // if no image show two letter of name
   const initials = user?.name ? user.name.trim().slice(0, 2).toUpperCase() : "U";
 
-  if (isPending) {
-    return (
-      <section className="mx-auto my-12 w-full max-w-3xl px-4 text-center">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Loading profile...
-        </p>
-      </section>
-    );
-  }
+ if (isPending) {
+  return <LoadingSpinner text="Profile Loading..." />;
+}
 
   if (!user) {
     return (
