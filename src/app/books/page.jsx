@@ -8,7 +8,7 @@ const allBooksPage = async () => {
   const books = await res.json();
 
   return (
-    <section className="mx-auto my-10 w-full max-w-7xl px-4 sm:my-12">
+    <section className="mx-auto my-10 w-full max-w-7xl  sm:my-12">
       {/* Section Heading */}
       <div className="mb-8 text-center sm:mb-10">
         <h1 className="section-heading">All Books Here</h1>

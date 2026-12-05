@@ -12,7 +12,7 @@ const OurMission = () => {
       </div>
 
       {/* Our Mission Cards */}
-      <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3 lg:gap-6">
+      <div className="mt-15 grid grid-cols-1 gap-5 sm:grid-cols-3 lg:gap-6">
         {/* Card Explore More */}
         <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-orange-200/80 bg-white/95 px-5 py-7 text-center shadow-xs transition duration-300 hover:-translate-y-1 hover:border-[#F97316]/60 dark:border-white/10 dark:bg-[#191B28]/90 dark:hover:border-[#F97316]/50">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-orange-100/90 text-[#F97316] dark:bg-[#F97316]/15">

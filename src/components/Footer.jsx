@@ -10,7 +10,7 @@ const socialBtnClass =
 
 const Footer = () => {
   return (
-    <footer className="border-t border-slate-200 px-4 py-12  bg-white dark:border-white/10 dark:bg-[#0F172A]">
+    <footer className="border-t border-slate-200 px-4 mt-10 py-12  bg-white dark:border-white/10 dark:bg-[#0F172A]">
       <div className="mx-auto w-full max-w-7xl">
         {/* Brand, Quick, Contact & Follow Us */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">

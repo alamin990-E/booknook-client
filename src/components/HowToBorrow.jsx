@@ -2,7 +2,7 @@ import { BookOpen, CalendarClock, RotateCcw } from "lucide-react";
 
 const HowToBorrow = () => {
   return (
-    <section className="mx-auto my-16 w-full max-w-7xl">
+    <section className="mx-auto my-15 w-full max-w-7xl">
       {/*  Heading & Subtitle */}
       <div className="flex flex-col items-center text-center">
         <h2 className="section-heading">How Borrowing Works</h2>
@@ -12,7 +12,7 @@ const HowToBorrow = () => {
       </div>
 
       {/* Explore, Read and Return*/}
-      <div className="relative mt-10 grid grid-cols-3 items-start gap-2 sm:mt-12 sm:gap-6">
+      <div className="relative mt-6 grid grid-cols-3 items-start gap-2 sm:mt-12 sm:gap-6">
         {/* Explore Books */}
         <div className="relative flex flex-col items-center text-center">
          {/* Connect Line */}
