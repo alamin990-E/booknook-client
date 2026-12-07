@@ -1,76 +1,82 @@
 "use client";
+
 import React, { useState } from "react";
 import { authClient } from "../../lib/auth-client";
 import Image from "next/image";
 import toast from "react-hot-toast";
 
-const initialFormData = {
-  title: "",
-  author: "",
-  category: "Fiction",
-  totalCopies: 1,
-  description: "",
-  image: "",
-  userName: "",
-  userEmail: "",
-};
-
 const AddBookPage = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
 
-  const [formData, setFormData] = useState(initialFormData);
   const [previewImage, setPreviewImage] = useState("");
 
-  const update = (field, value) => {
-    setFormData((current) => {
-      const updatedData = { ...current, [field]: value };
+const handleImageChange = (e) => {
+  const file = e.target.files?.[0];
+  setPreviewImage(file ? URL.createObjectURL(file) : "");
+};
 
-      return updatedData;
-    });
-  };
 
-  const handleImageChange = (e) => {
-    const url = e.target.value;
-    update("image", url);
-    setPreviewImage(url);
-  };
+ 
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  try {
+    // collect form data
+    const formDataEntries = new FormData(e.target);
+    const data = Object.fromEntries(formDataEntries.entries());
 
-    const payload = {
-      ...formData,
-      totalCopies: Number(formData.totalCopies) || 1,
-      userName: user?.name || "",
-      userEmail: user?.email || "",
-      addedAt: new Date().toISOString(),
-    };
+    // convert totalCopies string to number
+    data.totalCopies = Number(data.totalCopies);
 
-    try {
-      const res = await fetch(`http://localhost:8000/books`, {
+    // send image to imgbb
+    const imageData = new FormData();
+    imageData.append("image", data.image);
+
+    const imageResponse = await fetch(
+      `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await res.json();
-      console.log(result);
-
-      if (res.ok && result.insertedId) {
-        toast.success("Book added successfully!");
-        setFormData(initialFormData);
-        setPreviewImage("");
-      } else {
-        toast.error("Failed to add book!");
+        body: imageData,
       }
-    } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong!");
+    );
+
+    const imageResult = await imageResponse.json();
+
+    // check iamge upload
+    if (!imageResponse.ok || !imageResult.success) {
+      toast.error("Image upload failed!");
+      return;
     }
-  };
+
+    // fetch book api
+    const res = await fetch("http://localhost:8000/books", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...data,
+        image: imageResult.data.url,
+      }),
+    });
+
+    const result = await res.json();
+
+    
+    if (res.ok && result.insertedId) {
+      toast.success("Book added successfully!");
+      setPreviewImage("");
+      e.target.reset();
+    } else {
+      toast.error("Failed to add book!");
+    }
+  } catch (error) {
+    console.error(error);
+    toast.error("Something went wrong!");
+  }
+};
+
 
   return (
     <section className="mx-auto my-10 w-full max-w-3xl px-4 sm:my-12">
@@ -95,8 +101,6 @@ const AddBookPage = () => {
                 type="text"
                 name="title"
                 required
-                value={formData.title}
-                onChange={(e) => update("title", e.target.value)}
                 placeholder="Enter book title"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
@@ -110,8 +114,6 @@ const AddBookPage = () => {
                 type="text"
                 name="author"
                 required
-                value={formData.author}
-                onChange={(e) => update("author", e.target.value)}
                 placeholder="Enter author name"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />
@@ -126,9 +128,8 @@ const AddBookPage = () => {
               </label>
               <select
                 name="category"
-                value={formData.category}
+                defaultValue="Fiction"
                 required
-                onChange={(e) => update("category", e.target.value)}
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               >
                 <option value="Fiction">Fiction</option>
@@ -146,9 +147,8 @@ const AddBookPage = () => {
               <input
                 type="number"
                 name="totalCopies"
-                value={formData.totalCopies}
+                defaultValue={1}
                 required
-                onChange={(e) => update("totalCopies", e.target.value)}
                 min={1}
                 placeholder="1"
                 className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -163,29 +163,26 @@ const AddBookPage = () => {
             </label>
             <textarea
               name="description"
-              value={formData.description}
               required
-              onChange={(e) => update("description", e.target.value)}
               rows={4}
               placeholder="Write a brief summary of the book..."
               className="input input-bordered rounded-[7px] h-20 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
             ></textarea>
           </div>
 
-          {/* Book Image URL & Side Image Box */}
+          {/* Book Image File & Side Image Box */}
           <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12 sm:gap-5">
             <div className="sm:col-span-7">
               <label className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Book Cover Image URL
+                Book Cover Image
               </label>
 
               <input
-                type="url"
+                type="file"
                 name="image"
-                value={formData.image}
+                accept="image/*"
                 onChange={handleImageChange}
-                placeholder="Enter book cover image URL"
-                className="input input-bordered rounded-[7px] h-11 w-full border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none dark:border-white/15 dark:bg-[#131C31] dark:text-white"
+             className="file-input rounded-[7px] h-11 w-full border border-slate-300 bg-white p-0 text-sm text-slate-700 file:mr-4 file:h-full file:cursor-pointer file:border-0 file:bg-[#F97316] file:px-4 file:font-medium file:text-white dark:border-white/15 dark:bg-[#131C31] dark:text-slate-200"
               />
             </div>
 

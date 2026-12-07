@@ -15,8 +15,8 @@ const Home = () => {
       <NewArrivals></NewArrivals>
       </Suspense>
 
-      <HowToBorrow></HowToBorrow>
       <OurMission></OurMission>
+      <HowToBorrow></HowToBorrow>
     </div>
   );
 };

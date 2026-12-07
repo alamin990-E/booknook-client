@@ -35,7 +35,7 @@ const BooksFilterList = ({ books = [] }) => {
             <button
               key={item}
               onClick={() => setCategory(item)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+              className={`rounded-full px-4 py-1.5 cursor-pointer  text-sm font-medium transition ${
                 category === item
                   ? "bg-[#F97316] text-white"
                   : "border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-[#0F172A] dark:text-slate-300"

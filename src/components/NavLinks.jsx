@@ -1,10 +1,11 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
-const NavLinks = ({ href, children, onClick }) => {
+const NavLinksContent = ({ href, children, onClick }) => {
   const pathName = usePathname();
 
   const isActive = href === "/" ? pathName === "/" : pathName.startsWith(href);
@@ -24,6 +25,14 @@ const NavLinks = ({ href, children, onClick }) => {
       )}
       {children}
     </Link>
+  );
+};
+
+const NavLinks = (props) => {
+  return (
+    <Suspense fallback={<span>{props.children}</span>}>
+      <NavLinksContent {...props} />
+    </Suspense>
   );
 };
 
