@@ -4,18 +4,87 @@ import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { RiStackedView } from "react-icons/ri";
+
 const BookDetails = ({ book }) => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
-  
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleBorrow = async () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [availableCopies, setAvailableCopies] = useState(
+    book?.totalCopies
+  );
+
+  const formatShortDate = (dateObj) =>
+    dateObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+  const handleBorrowText = () => {
+    if (availableCopies === 0) {
+      return "Not Available";
+    }
+    return "Borrow This Book";
+  };
+
+  const handleBorrow = async (e) => {
+    e.preventDefault();
     setIsLoading(true);
+
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    const borrowDate = formatShortDate(new Date());
+    const returnDate = formatShortDate(
+      new Date(new Date().setDate(new Date().getDate() + 10))
+    );
+
     try {
-      toast.success(`${book.title} Book borrowed successfully!`);
-    } catch {
-      toast.error(`${book.title} Failed to borrow book!`);
+      // fetch borrow api
+      const res = await fetch("http://localhost:8000/borrows", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...data,
+          userName: data.userName || user?.name || "",
+          userEmail: data.userEmail || user?.email || "",
+          bookId: book._id,
+          bookImage: book.image,
+          bookTitle: book.title,
+          bookAuthor: book.author,
+          borrowDate: borrowDate,
+          returnDate: returnDate,
+        }),
+      });
+
+      const result = await res.json();
+
+      // Show error toast if already borrowed or out of stock
+      if (result.message) {
+        toast.error(result.message);
+        return;
+      }
+
+      if (res.ok && result.insertedId) {
+        toast.success("Book borrowed successfully!");
+
+        if (availableCopies > 0) {
+          setAvailableCopies(availableCopies - 1);
+        }
+
+        const borrowModal = document.getElementById("my_modal_5");
+        if (borrowModal) {
+          borrowModal.close();
+        }
+      } else {
+        toast.error("Failed to borrow book!");
+      }
+    } catch (error) {
+      toast.error("Something went wrong!");
     } finally {
       setIsLoading(false);
     }
@@ -98,7 +167,7 @@ const BookDetails = ({ book }) => {
                     </p>
 
                     <p className="mt-1 text-center text-xs font-bold text-[#F97316] sm:text-base">
-                      {book.totalCopies}
+                      {availableCopies}
                     </p>
                   </div>
                 </div>
@@ -106,13 +175,15 @@ const BookDetails = ({ book }) => {
             </div>
 
             {/* Borrow Button with modals activity */}
-
             <button
+              type="button"
+              disabled={availableCopies < 1}
               className="custom-btn btn-original mt-6 w-full px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:mt-8 sm:px-6 sm:text-base"
-              onClick={() => document.getElementById("my_modal_5").showModal()}
+              onClick={() => document.getElementById("my_modal_5")?.showModal()}
             >
-              Borrow This Book
+              { handleBorrowText()}
             </button>
+
             <dialog
               id="my_modal_5"
               className="modal modal-middle sm:modal-middle"
@@ -140,53 +211,55 @@ const BookDetails = ({ book }) => {
                   </p>
                 </div>
 
-                {/* User Name and Email info */}
-                <div className="mt-4 space-y-3">
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      value={user?.name|| ""}
-                      readOnly
-                      className="input input-bordered input-sm sm:input-md w-full bg-slate-100 text-xs sm:text-sm text-slate-700 focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
-                    />
+                <form onSubmit={handleBorrow}>
+                  {/* User Name and Email info */}
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        name="userName"
+                        value={user?.name || ""}
+                        readOnly
+                        className="input input-bordered input-sm sm:input-md w-full bg-slate-100 text-xs sm:text-sm text-slate-700 focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        name="userEmail"
+                        value={user?.email || ""}
+                        readOnly
+                        className="input input-bordered input-sm sm:input-md w-full bg-slate-100 text-xs sm:text-sm text-slate-700 focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={user?.email || ""}
-                      readOnly
-                      className="input input-bordered input-sm sm:input-md w-full bg-slate-100 text-xs sm:text-sm text-slate-700 focus:outline-none dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
-                    />
-                  </div>
-                </div>
-
-                {/* Confirm & Cancel Buttons */}
-                <div className="modal-action mt-5 sm:mt-6 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
-                  <form method="dialog">
+                  {/* Confirm & Cancel Buttons */}
+                  <div className="modal-action mt-5 sm:mt-6 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={() => document.getElementById("my_modal_5")?.close()}
                       disabled={isLoading}
-                      className="custom-btn font-normal bg-slate-100 text-xs sm:text-[15px] px-3 py-1.5 sm:px-4 sm:py-2 border border-transparent transition-colors hover:bg-slate-200/70  dark:hover:bg-slate-600 dark:bg-gray-600"
+                      className="custom-btn font-normal bg-slate-100 text-xs sm:text-[15px] px-3 py-1.5 sm:px-4 sm:py-2 border border-transparent transition-colors hover:bg-slate-200/70 dark:hover:bg-slate-600 dark:bg-gray-600"
                     >
                       Cancel
                     </button>
-                  </form>
-                  <button
-                    type="button"
-                    onClick={handleBorrow}
-                    disabled={isLoading}
-                    className="custom-btn btn-original text-xs sm:text-[15px] font-normal px-3 py-1.5 sm:px-4 sm:py-2"
-                  >
-                    {isLoading ? "Borrowing..." : "Confirm Borrow"}
-                  </button>
-                </div>
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="custom-btn btn-original text-xs sm:text-[15px] font-normal px-3 py-1.5 sm:px-4 sm:py-2"
+                    >
+                      {isLoading ? "Borrowing..." : "Confirm Borrow"}
+                    </button>
+                  </div>
+                </form>
               </div>
             </dialog>
           </div>
@@ -197,3 +270,4 @@ const BookDetails = ({ book }) => {
 };
 
 export default BookDetails;
+

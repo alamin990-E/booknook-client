@@ -1,16 +1,11 @@
-import { Suspense } from "react";
 import BooksFilterList from "@/components/BooksFilterList";
 
-const BooksContent = async () => {
+const AllBooksPage = async () => {
   const res = await fetch("http://localhost:8000/books", {
     cache: "no-store",
   });
   const books = await res.json();
 
-  return <BooksFilterList books={books} />;
-};
-
-const allBooksPage = () => {
   return (
     <section className="mx-auto my-10 w-full max-w-7xl sm:my-12">
       {/* Section Heading */}
@@ -22,17 +17,9 @@ const allBooksPage = () => {
       </div>
 
       {/* Filter & Books Grid */}
-      <Suspense
-        fallback={
-          <div className="flex justify-center py-12">
-            <span className="loading loading-spinner loading-lg text-[#F97316]"></span>
-          </div>
-        }
-      >
-        <BooksContent />
-      </Suspense>
+      <BooksFilterList books={books} />
     </section>
   );
 };
 
-export default allBooksPage;
+export default AllBooksPage;

@@ -56,6 +56,7 @@ const BookCard = ({ book }) => {
       <div className="mt-5">
         <Link
           href={`/books/${book?._id}`}
+          prefetch={false}
           className="custom-btn btn-original w-full py-2.5 text-sm"
         >
           View Details

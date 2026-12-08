@@ -8,15 +8,20 @@ import { Suspense } from "react";
 const Home = () => {
   return (
     <div>
-      <BannerSlider></BannerSlider>
+      <BannerSlider />
 
-      <Suspense fallback={<div><LoadingSpinner text={"Loading New Books...."}></LoadingSpinner></div>}>
-
-      <NewArrivals></NewArrivals>
+      <Suspense
+        fallback={
+          <div>
+            <LoadingSpinner text="Loading New Books...." />
+          </div>
+        }
+      >
+        <NewArrivals />
       </Suspense>
 
-      <OurMission></OurMission>
-      <HowToBorrow></HowToBorrow>
+      <OurMission />
+      <HowToBorrow />
     </div>
   );
 };

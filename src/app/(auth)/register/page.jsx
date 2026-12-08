@@ -95,6 +95,7 @@ const RegisterPage = () => {
             <input
               type="text"
               name="name"
+              autoComplete="name"
               required
               placeholder="Your name"
               className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -110,6 +111,7 @@ const RegisterPage = () => {
             <input
               type="email"
               name="email"
+              autoComplete="email"
               required
               placeholder="you@example.com"
               className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -125,6 +127,7 @@ const RegisterPage = () => {
             <input
               type="url"
               name="image"
+              autoComplete="image"
               placeholder="Enter your photo URL"
               className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
             />
@@ -140,6 +143,8 @@ const RegisterPage = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="new-password"
+                required
                 placeholder="At least 6 chars (include A-Z and a-z)"
                 className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white pr-10 text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
               />

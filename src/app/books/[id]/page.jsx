@@ -1,9 +1,11 @@
+
 import React from "react";
+
 import BookDetails from "@/components/BookDetails";
 
-export const instant = false;
-
 const BookDetailsPage = async ({ params }) => {
+ 
+
   const { id } = await params;
 
   const res = await fetch(`http://localhost:8000/books/${id}`, {

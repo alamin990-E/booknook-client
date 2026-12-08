@@ -61,12 +61,16 @@ const LoginPage = () => {
             Welcome <span className="text-[#F97316]">Back</span>
           </h1>
           <p className="mt-2 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-            Log in to <span className="font-semibold text-[#F97316]">BookNook</span>{" "}
-            and continue borrowing or sharing books.
+            Log in to{" "}
+            <span className="font-semibold text-[#F97316]">BookNook</span> and
+            continue borrowing or sharing books.
           </p>
         </div>
         {/* Login page Form */}
-        <form onSubmit={handleLogin} className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
+        <form
+          onSubmit={handleLogin}
+          className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4"
+        >
           {/* Email */}
           <div className="form-control">
             <label className="label pb-1.5 pt-0">
@@ -77,6 +81,7 @@ const LoginPage = () => {
             <input
               type="email"
               name="email"
+              autoComplete="email"
               required
               placeholder="you@example.com"
               className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -93,6 +98,7 @@ const LoginPage = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="current-password"
                 required
                 placeholder="Enter your password"
                 className="input input-bordered h-10 w-full rounded-lg border-slate-200 bg-white pr-10 text-sm text-slate-800 placeholder:text-xs placeholder:text-slate-400 focus:border-[#F97316] focus:outline-none sm:h-11 sm:placeholder:text-sm dark:border-white/15 dark:bg-[#131C31] dark:text-white"
@@ -112,7 +118,9 @@ const LoginPage = () => {
             {/* Forget Password */}
             <div className="mt-1.5 flex justify-end">
               <span
-                onClick={() => toast.error("Forgot password feature coming soon!")}
+                onClick={() =>
+                  toast.error("Forgot password feature coming soon!")
+                }
                 className="cursor-pointer text-xs font-medium text-[#F97316] hover:underline"
               >
                 Forget Password?

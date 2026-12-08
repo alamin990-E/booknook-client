@@ -13,6 +13,7 @@ const Navbar = () => {
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const { data: session, isPending } = authClient.useSession();
+  const isLoggedIn = Boolean(session?.user);
 
   const navMenu = () => (
     <>
@@ -26,21 +27,26 @@ const Navbar = () => {
           All Books
         </NavLinks>
       </li>
-      <li>
-        <NavLinks href="/add-book" onClick={() => setOpen(false)}>
-          Add Book
-        </NavLinks>
-      </li>
-      <li>
-        <NavLinks href="/my-books" onClick={() => setOpen(false)}>
-          My Books
-        </NavLinks>
-      </li>
-      <li>
-        <NavLinks href="/my-borrows" onClick={() => setOpen(false)}>
-          My Borrows
-        </NavLinks>
-      </li>
+
+      {isLoggedIn && (
+        <>
+          <li>
+            <NavLinks href="/add-book" onClick={() => setOpen(false)}>
+              Add Book
+            </NavLinks>
+          </li>
+          <li>
+            <NavLinks href="/my-books" onClick={() => setOpen(false)}>
+              My Books
+            </NavLinks>
+          </li>
+          <li>
+            <NavLinks href="/my-borrows" onClick={() => setOpen(false)}>
+              My Borrows
+            </NavLinks>
+          </li>
+        </>
+      )}
     </>
   );
 
