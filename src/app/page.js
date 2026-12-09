@@ -5,6 +5,10 @@ import NewArrivals from "@/components/NewArrivals";
 import OurMission from "@/components/OurMission";
 import { Suspense } from "react";
 
+export const metadata = {
+  title: "BookNook | Home",
+};
+
 const Home = () => {
   return (
     <div>

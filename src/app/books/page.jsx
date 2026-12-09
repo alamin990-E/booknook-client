@@ -1,5 +1,10 @@
 import BooksFilterList from "@/components/BooksFilterList";
 
+
+export const metadata = {
+  title: "BookNook | All Books",
+};
+
 const AllBooksPage = async () => {
   const res = await fetch("http://localhost:8000/books", {
     cache: "no-store",

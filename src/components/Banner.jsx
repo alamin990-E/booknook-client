@@ -148,6 +148,8 @@ const BannerSlider = () => {
                 >
                   Browse Books
                 </Link>
+
+                
               </div>
             </div>
           </SwiperSlide>

@@ -3,7 +3,9 @@ import MobileBorrowCard from "@/components/MobileBorrowCard";
 import Link from "next/link";
 import React from "react";
 
-
+export const metadata = {
+  title: "BookNook | My Borrows",
+};
 
 const MyBorrowPage = async () => {
   const res = await fetch("http://localhost:8000/borrows", {
