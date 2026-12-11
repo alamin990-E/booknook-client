@@ -1,5 +1,8 @@
 import DesktopBorrowCard from "@/components/DesktopBorrowCard";
 import MobileBorrowCard from "@/components/MobileBorrowCard";
+import { auth } from "@/lib/auth";
+import getTokenFromServer from "@/lib/getTokenFromServer";
+import { headers } from "next/headers";
 import Link from "next/link";
 import React from "react";
 
@@ -8,10 +11,25 @@ export const metadata = {
 };
 
 const MyBorrowPage = async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const token = await getTokenFromServer();
+
   const res = await fetch("http://localhost:8000/borrows", {
     cache: "no-store",
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
   });
-  const borrows = await res.json();
+  const allBorrows = await res.json();
+
+  const borrows = Array.isArray(allBorrows)
+    ? allBorrows.filter(
+        (borrow) =>
+          (borrow.userEmail || borrow.addedbyEmail) === session?.user?.email,
+      )
+    : [];
 
   return (
     <section className="min-h-screen w-full bg-[#FFF7ED] py-10 transition-colors dark:bg-[#111827] sm:py-14">

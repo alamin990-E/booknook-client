@@ -1,13 +1,14 @@
 import BooksFilterList from "@/components/BooksFilterList";
 
-
 export const metadata = {
   title: "BookNook | All Books",
 };
 
 const AllBooksPage = async () => {
+
   const res = await fetch("http://localhost:8000/books", {
     cache: "no-store",
+   
   });
   const books = await res.json();
 
@@ -17,7 +18,8 @@ const AllBooksPage = async () => {
       <div className="mb-8 text-center sm:mb-10">
         <h1 className="section-heading">All Books Here</h1>
         <p className="section-text mx-auto mt-2">
-          Explore our complete collection of books shared by the BookNook community
+          Explore our complete collection of books shared by the BookNook
+          community
         </p>
       </div>
 

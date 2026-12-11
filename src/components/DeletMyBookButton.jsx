@@ -1,26 +1,59 @@
 "use client";
 
 import React from "react";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import getTokenFormClient from "@/lib/getTokenFormClient";
 
 const DeleteMyBookButton = ({ book }) => {
+  const router = useRouter();
   const modalId = `delete_modal_${book?._id || "book"}`;
 
   const handleCloseModal = () => {
     document.getElementById(modalId)?.close();
   };
 
+  const handleDeleteBook = async () => {
+   const token = await getTokenFormClient();
+
+try {
+  const res = await fetch(`http://localhost:8000/books/${book._id}`, {
+    method: "DELETE",
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
+  });
+      const deleteData = await res.json();
+      
+
+      if (res.ok) {
+        toast.success("Book deleted successfully!");
+        handleCloseModal();
+        router.refresh();
+      } else {
+        toast.error(deleteData.message || "Failed to delete book!");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong!");
+    }
+  };
+
   return (
-    <>
+    <div className="flex flex-1">
+      {/* delete button */}
       <button
         type="button"
         onClick={() => document.getElementById(modalId)?.showModal()}
-        className="flex-1 cursor-pointer rounded-[7px] border border-solid border-red-300 bg-transparent py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50/70 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+        className="w-full cursor-pointer rounded-[7px] border border-solid border-red-300 bg-transparent py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50/70 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
       >
         Delete
       </button>
 
+      {/* delete modal */}
       <dialog id={modalId} className="modal modal-middle px-3 sm:px-4">
         <div className="modal-box relative flex min-h-52.5 w-[92%] max-w-85 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 text-left text-slate-800 shadow-xl sm:min-h-57.5 sm:w-full sm:max-w-105 sm:p-6 dark:border-white/10 dark:bg-[#0F172A] dark:text-white">
+          {/* close modal button */}
           <button
             type="button"
             onClick={handleCloseModal}
@@ -30,6 +63,7 @@ const DeleteMyBookButton = ({ book }) => {
             ✕
           </button>
 
+          {/* book info and text */}
           <div className="pr-6">
             <h3 className="text-sm font-bold text-slate-800 sm:text-lg dark:text-white">
               Delete Book?
@@ -50,6 +84,7 @@ const DeleteMyBookButton = ({ book }) => {
             </p>
           </div>
 
+          {/* cancel and confirm buttons */}
           <div className="modal-action mt-4 flex-row items-center justify-end gap-2 sm:mt-6 sm:gap-2.5">
             <form
               method="dialog"
@@ -63,6 +98,7 @@ const DeleteMyBookButton = ({ book }) => {
               </button>
               <button
                 type="button"
+                onClick={handleDeleteBook}
                 className="cursor-pointer rounded-[7px] border border-solid border-red-300 bg-transparent px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50/70 sm:px-4 sm:py-2 sm:text-sm dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
               >
                 Confirm Delete
@@ -71,7 +107,7 @@ const DeleteMyBookButton = ({ book }) => {
           </div>
         </div>
       </dialog>
-    </>
+    </div>
   );
 };
 

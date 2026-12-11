@@ -1,5 +1,6 @@
 "use client";
 
+import getTokenFormClient from "@/lib/getTokenFormClient";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -10,12 +11,16 @@ const DesktopBorrowCard = ({ borrow }) => {
   const [loading, setLoading] = useState(false);
 
   // Delete borrow record and refresh page data
-  const handleReturnBook = async () => {
+   const handleReturnBook = async () => {
     setLoading(true);
 
+    const token = await getTokenFormClient();
     try {
       const res = await fetch(`http://localhost:8000/borrows/${borrow._id}`, {
         method: "DELETE",
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
       });
       const data = await res.json();
 
@@ -48,6 +53,7 @@ const DesktopBorrowCard = ({ borrow }) => {
               alt={borrow.bookTitle || "Book cover"}
               width={80}
               height={112}
+              referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
           )}

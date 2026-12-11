@@ -1,5 +1,6 @@
 "use client";
 import { authClient } from "@/lib/auth-client";
+import getTokenFormClient from "@/lib/getTokenFormClient";
 import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -42,11 +43,15 @@ const BookDetails = ({ book }) => {
     );
 
     try {
-      // fetch borrow api
+     
+      const token = await getTokenFormClient()
+      
+       // fetch borrow api
       const res = await fetch("http://localhost:8000/borrows", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           ...data,

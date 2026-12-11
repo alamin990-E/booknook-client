@@ -3,11 +3,20 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import getTokenFormClient from "@/lib/getTokenFormClient";
 
-const EdiMyBookButton = ({ book, user, onClick }) => {
+
+const EditMyBookButton = ({ book}) => {
+  const router = useRouter();
   const modalId = `edit_modal_${book?._id || "book"}`;
   const [previewImage, setPreviewImage] = useState(book?.image || "");
 
+  const { data: session } = authClient.useSession()
+  const user = session?.user;
+
+  // preview of image 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -17,7 +26,6 @@ const EdiMyBookButton = ({ book, user, onClick }) => {
 
   const handleOpenModal = () => {
     setPreviewImage(book?.image || "");
-    onClick?.(book);
     document.getElementById(modalId)?.showModal();
   };
 
@@ -25,73 +33,77 @@ const EdiMyBookButton = ({ book, user, onClick }) => {
     document.getElementById(modalId)?.close();
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // collect form data
-    const formDataEntries = new FormData(e.target);
-    const data = Object.fromEntries(formDataEntries.entries());
+    try {
+      // collect form data
+      const formDataEntries = new FormData(e.target);
+      const data = Object.fromEntries(formDataEntries.entries());
 
-    // convert totalCopies string to number
-    data.totalCopies = Number(data.totalCopies);
+      // convert totalCopies string to number
+      data.totalCopies = Number(data.totalCopies);
 
-    // send image to imgbb when new file selected
-    let imageUrl = book?.image || "";
+      // send image to imgbb when new file selected
+      let imageUrl = book?.image || "";
 
-    if (data.image instanceof File && data.image.size > 0) {
-      const imageData = new FormData();
-      imageData.append("image", data.image);
+      if (data.image instanceof File && data.image.size > 0) {
+        const imageData = new FormData();
+        imageData.append("image", data.image);
 
-      const imageResponse = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-        {
-          method: "POST",
-          body: imageData,
+        const imageResponse = await fetch(
+          `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+          {
+            method: "POST",
+            body: imageData,
+          },
+        );
+
+        const imageResult = await imageResponse.json();
+
+        if (!imageResponse.ok || !imageResult.success) {
+          toast.error("Image upload failed!");
+          return;
         }
-      );
 
-      const imageResult = await imageResponse.json();
-
-      if (!imageResponse.ok || !imageResult.success) {
-        toast.error("Image upload failed!");
-        return;
+        imageUrl = imageResult.data.url;
       }
 
-      imageUrl = imageResult.data.url;
-    }
+      const token = await getTokenFormClient()
+      
 
-    // PATCH book id
-    const res = await fetch(`http://localhost:8000/books/${book._id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...data,
-        image: imageUrl,
-      }),
-    });
+      // PATCH book id
+      const res = await fetch(`http://localhost:8000/books/${book._id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...data,
+          image: imageUrl,
+        }),
+      });
 
-    const result = await res.json();
-    console.log(result)
-
-    if (res.ok) {
-      toast.success("Book updated successfully!");
-      document.getElementById(modalId)?.close();
-    } else {
-      toast.error(result.message || "Failed to update book!");
-    }
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong!");
-  }
-};
-
+      const result = await res.json();
   
+
+      if (res.ok) {
+        toast.success("Book updated successfully!");
+        handleCloseModal();
+        router.refresh();
+      } else {
+        toast.error(result.message || "Failed to update book!");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong!");
+    }
+  };
 
   return (
     <>
+    {/* {/* edit button */}
       <button
         type="button"
         onClick={handleOpenModal}
@@ -99,7 +111,7 @@ const handleSubmit = async (e) => {
       >
         Edit
       </button>
-
+        {/* Modal */}
       <dialog id={modalId} className="modal modal-middle px-2 sm:px-4">
         <div className="modal-box relative max-h-[90vh] w-[95%] max-w-3xl overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-4 text-left text-slate-800 shadow-xl sm:p-6 md:p-8 dark:border-white/10 dark:bg-[#0F172A] dark:text-white">
           <button
@@ -239,6 +251,7 @@ const handleSubmit = async (e) => {
                           height={320}
                           unoptimized
                           loading="eager"
+                          referrerPolicy="no-referrer"
                           className="h-full w-full object-contain"
                         />
                       ) : (
@@ -307,4 +320,4 @@ const handleSubmit = async (e) => {
   );
 };
 
-export default EdiMyBookButton;
+export default EditMyBookButton;

@@ -14,6 +14,7 @@ const BookCard = ({ book }) => {
               alt={book?.title || "Book Cover"}
               width={240}
               height={320}
+              referrerPolicy="no-referrer"
               unoptimized
               className="mx-auto h-full w-auto rounded-lg object-contain"
             />

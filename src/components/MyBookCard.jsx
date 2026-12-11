@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import DeleteMyBookButton from "./DeletMyBookButton";
-import EdiMyBookButton from "./EditMybookButton";
+import EditMyBookButton from "./EditMybookButton";
 
 const MyBookCard = ({ book }) => {
   return (
@@ -16,6 +16,7 @@ const MyBookCard = ({ book }) => {
               width={240}
               height={320}
               unoptimized
+              referrerPolicy="no-referrer"
               className="mx-auto h-full w-auto rounded-lg object-contain"
             />
           ) : (
@@ -45,8 +46,8 @@ const MyBookCard = ({ book }) => {
 
       {/* Edit & Delete Buttons */}
       <div key={book._id} className="mt-5 flex items-center gap-2.5">
-        <EdiMyBookButton book={book} />
-        <DeleteMyBookButton book={book} />
+        <EditMyBookButton  book={book}></EditMyBookButton>
+        <DeleteMyBookButton book={book}></DeleteMyBookButton>
       </div>
     </div>
   );

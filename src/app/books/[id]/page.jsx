@@ -1,40 +1,20 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import BookDetails from "@/components/BookDetails";
+import getTokenFromServer from "@/lib/getTokenFromServer";
 
-export async function generateMetadata({ params }) {
-  const { id } = await params;
 
-  try {
-    const res = await fetch(`http://localhost:8000/books/${id}`, {
-      cache: "no-store",
-    });
-
-    if (res.ok) {
-      const contentType = res.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        const book = await res.json();
-        if (book?.title) {
-          return {
-            title: `BookNook | ${book.title}`,
-          };
-        }
-      }
-    }
-  } catch {
-    
-  }
-
-  return {
-    title: "BookNook | Book Details",
-  };
-}
 
 const BookDetailsPage = async ({ params }) => {
   const { id } = await params;
 
+ const token = await getTokenFromServer()
+
   const res = await fetch(`http://localhost:8000/books/${id}`, {
     cache: "no-store",
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
   });
 
   if (res.status === 404 || res.status === 400) {
@@ -42,7 +22,7 @@ const BookDetailsPage = async ({ params }) => {
   }
 
   if (!res.ok) {
-    notFound()
+    notFound();
   }
 
   const contentType = res.headers.get("content-type") || "";
@@ -58,6 +38,7 @@ const BookDetailsPage = async ({ params }) => {
 
   return (
     <section className="min-h-screen px-4 py-10">
+      <title>{`BookNook | ${book.title}`}</title>
       <BookDetails book={book} />
     </section>
   );

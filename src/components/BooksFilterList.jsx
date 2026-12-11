@@ -1,21 +1,21 @@
-
 "use client";
 
 import React, { useState } from "react";
 import BookCard from "@/components/BookCard";
 
 const BooksFilterList = ({ books = [] }) => {
+  const safeBooks = Array.isArray(books) ? books : [];
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
   // Get unique categories
   const categories = [
     "All",
-    ...new Set(books.map((book) => book.category).filter(Boolean)),
+    ...new Set(safeBooks.map((book) => book.category).filter(Boolean)),
   ];
 
   // Filter books
-  const filteredBooks = books.filter((book) => {
+  const filteredBooks = safeBooks.filter((book) => {
     const matchesCategory =
       category === "All" || book.category === category;
 

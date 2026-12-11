@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
+import getTokenFormClient from "@/lib/getTokenFormClient";
 
 
 const AddBook = () => {
@@ -11,7 +12,8 @@ const AddBook = () => {
   const user = session?.user;
 
   const [previewImage, setPreviewImage] = useState("");
-
+  
+// preview of image 
 const handleImageChange = (e) => {
   const file = e.target.files?.[0];
   setPreviewImage(file ? URL.createObjectURL(file) : "");
@@ -50,11 +52,14 @@ const handleSubmit = async (e) => {
       return;
     }
 
+    const token = await getTokenFormClient();
+
     // fetch book api
     const res = await fetch("http://localhost:8000/books", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        authorization: `Bearer ${token}`
       },
       body: JSON.stringify({
         ...data,
@@ -201,6 +206,7 @@ const handleSubmit = async (e) => {
                     width={240}
                     height={320}
                     unoptimized
+                    referrerPolicy="no-referrer"
                     className="h-full w-full object-contain"
                   />
                 ) : (

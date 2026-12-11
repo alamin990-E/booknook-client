@@ -1,4 +1,6 @@
 import MyBookCard from "@/components/MyBookCard";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import Link from "next/link";
 import React from "react";
 
@@ -7,10 +9,22 @@ export const metadata = {
 };
 
 const Mybookspage = async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
   const res = await fetch("http://localhost:8000/books", {
     cache: "no-store",
   });
-  const books = await res.json();
+  const allBooks = await res.json();
+
+
+const books = Array.isArray(allBooks)
+  ? allBooks.filter(
+      (book) =>
+        (book.userEmail || book.addedbyEmail) === session?.user?.email
+    )
+  : [];
 
   return (
     <section className="mx-auto my-10 w-full max-w-7xl sm:my-12">

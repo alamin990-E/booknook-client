@@ -13,9 +13,10 @@ const UserDropdown = (props) => {
   const user = props.user;
   const [imgError, setImgError] = useState(false);
 
-  
-// if no image show two letter of name
-  const initials = user?.name ? user.name.trim().slice(0, 2).toUpperCase() : "U";
+  // if no image show two letter of name
+  const initials = user?.name
+    ? user.name.trim().slice(0, 2).toUpperCase()
+    : "U";
 
   const handleLogout = async () => {
     await authClient.signOut({
@@ -31,7 +32,7 @@ const UserDropdown = (props) => {
 
   return (
     <div className="dropdown dropdown-end">
-        {/* Image  */}
+      {/* Image  */}
       <div
         tabIndex={0}
         role="button"
@@ -45,6 +46,7 @@ const UserDropdown = (props) => {
                 alt={user?.name || "User"}
                 width={36}
                 height={36}
+                referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 className="size-full object-cover"
               />
@@ -55,7 +57,7 @@ const UserDropdown = (props) => {
         </div>
         <FiChevronDown className="size-4 text-slate-500 dark:text-slate-400" />
       </div>
-        {/* Dropdown Menu */}
+      {/* Dropdown Menu */}
       <ul
         tabIndex={0}
         className="dropdown-content menu z-50 mt-3 w-60 rounded-xl border border-slate-200/80 bg-white p-3 shadow-xl dark:border-white/10 dark:bg-[#0F172A]"
@@ -72,7 +74,7 @@ const UserDropdown = (props) => {
         </li>
 
         <div className="my-1.5 h-px bg-slate-200 dark:bg-white/10"></div>
-          {/* Profile Link */}  
+        {/* Profile Link */}
         <li>
           <Link
             href="/my-profile"
@@ -82,7 +84,7 @@ const UserDropdown = (props) => {
             <span>My Profile</span>
           </Link>
         </li>
-            {/* Logout Button */}
+        {/* Logout Button */}
         <li>
           <button
             type="button"
