@@ -1,17 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
-const Login= () => {
+const LoginForm = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -24,7 +27,7 @@ const Login= () => {
 
       const { data, error } = await authClient.signIn.email({
         ...user,
-        callbackURL: "/",
+        callbackURL: callbackUrl,
       });
 
       if (error) {
@@ -35,7 +38,7 @@ const Login= () => {
 
       if (data) {
         toast.success("Logged in successfully!");
-        router.push("/");
+        router.replace(callbackUrl);
         router.refresh();
       }
     } catch (error) {
@@ -46,11 +49,11 @@ const Login= () => {
   };
 
   const handleGoogleLogin = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/",
-    });
-  };
+  await authClient.signIn.social({
+    provider: "google",
+    callbackURL: callbackUrl,
+  });
+};
 
   return (
     <section className="flex min-h-screen items-center justify-center py-8 sm:py-12 ">
@@ -168,4 +171,4 @@ const Login= () => {
   );
 };
 
-export default Login;
+export default LoginForm;

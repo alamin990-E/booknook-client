@@ -23,7 +23,7 @@ const UserDropdown = (props) => {
       fetchOptions: {
         onSuccess: () => {
           toast.success("Logged out successfully!");
-          router.push("/login");
+          router.push("/");
           router.refresh();
         },
       },

@@ -1,5 +1,7 @@
-import Login from '@/components/Login';
-import React from 'react';
+
+import LoadingSpinner from '@/components/Loading';
+import LoginForm from '@/components/LoginForm';
+import React, { Suspense } from 'react';
 
 export const metadata = {
   title: "BookNook | Login",
@@ -10,7 +12,9 @@ const LoginPage = () => {
   
   return (
     <div>
-       <Login></Login>
+      <Suspense fallback={<LoadingSpinner></LoadingSpinner>}>
+        <LoginForm></LoginForm>
+      </Suspense>
     </div>
   );
 };

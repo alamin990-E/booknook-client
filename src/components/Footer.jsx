@@ -20,10 +20,8 @@ const Footer = () => {
               href="/"
               className="font-heading flex items-center gap-1.5 font-bold tracking-tight"
             >
-              <span className="text-[28px] leading-none text-[#F97316]">
-                🕮︎
-              </span>
-              <span className ="text-[20px] sm:text-[22px]">
+              <span className="text-[28px] leading-none text-[#F97316]">🕮︎</span>
+              <span className="text-[20px] sm:text-[22px]">
                 <span className="text-slate-900 dark:text-white">Book</span>
                 <span className="text-[#F97316]">Nook</span>
               </span>
@@ -70,30 +68,25 @@ const Footer = () => {
           <div className="flex flex-col items-center text-center sm:items-start sm:text-left lg:col-span-4">
             <h3 className={headingClass}>Contact</h3>
             <ul className="mt-4 flex flex-col items-center gap-3 sm:items-start">
-              <li>
-                <a
-                  href="mailto:contact@booknook.com"
-                  className={`flex items-center gap-3 ${linkClass}`}
-                >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F97316]/10 text-[#F97316]">
-                    <FiMail className="size-4" />
-                  </span>
-                  <span>contact@booknook.com</span>
-                </a>
+              {/* contact Email */}
+              <li className="flex items-center gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F97316]/10 text-[#F97316]">
+                  <FiMail className="size-4" />
+                </span>
+                <span className="text-sm text-slate-600 dark:text-slate-400">
+                  contact@booknook.com
+                </span>
               </li>
-
-              <li>
-                <a
-                  href="tel:+8801234567890"
-                  className={`flex items-center gap-3 ${linkClass}`}
-                >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F97316]/10 text-[#F97316]">
-                    <FiPhone className="size-4" />
-                  </span>
-                  <span>+880123 456 7890</span>
-                </a>
+              {/* phone number */}
+              <li className="flex items-center gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F97316]/10 text-[#F97316]">
+                  <FiPhone className="size-4" />
+                </span>
+                <span className="text-sm text-slate-600 dark:text-slate-400">
+                  +880123 456 7890
+                </span>
               </li>
-
+                {/* Location */}
               <li className="flex items-center gap-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F97316]/10 text-[#F97316]">
                   <FiMapPin className="size-4" />
