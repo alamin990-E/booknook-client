@@ -17,7 +17,7 @@ const DeleteMyBookButton = ({ book }) => {
    const token = await getTokenFormClient();
 
 try {
-  const res = await fetch(`http://localhost:8000/books/${book._id}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books/${book._id}`, {
     method: "DELETE",
     headers: {
       authorization: `Bearer ${token}`,

@@ -73,7 +73,7 @@ const EditMyBookButton = ({ book}) => {
       
 
       // PATCH book id
-      const res = await fetch(`http://localhost:8000/books/${book._id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books/${book._id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

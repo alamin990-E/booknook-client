@@ -16,7 +16,7 @@ const MobileBorrowCard = ({ borrow }) => {
 
     const token = await getTokenFormClient();
     try {
-      const res = await fetch(`http://localhost:8000/borrows/${borrow._id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows/${borrow._id}`, {
         method: "DELETE",
         headers: {
           authorization: `Bearer ${token}`,

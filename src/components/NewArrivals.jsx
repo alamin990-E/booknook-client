@@ -3,7 +3,7 @@ import Link from "next/link";
 import BookCard from "@/components/BookCard";
 
 const NewArrivals = async () => {
-  const res = await fetch("http://localhost:8000/books?limit=6", {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books?limit=6`, {
     cache: "no-store",
   });
   const books = await res.json();

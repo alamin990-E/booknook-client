@@ -47,7 +47,7 @@ const BookDetails = ({ book }) => {
       const token = await getTokenFormClient()
       
        // fetch borrow api
-      const res = await fetch("http://localhost:8000/borrows", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
