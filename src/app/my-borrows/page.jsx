@@ -11,25 +11,37 @@ export const metadata = {
 };
 
 const MyBorrowPage = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  const token = await getTokenFromServer();
+  let borrows = [];
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
-    cache: "no-store",
-    headers: {
-      authorization: `Bearer ${token}`,
-    },
-  });
-  const allBorrows = await res.json();
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    const token = await getTokenFromServer();
 
-  const borrows = Array.isArray(allBorrows)
-    ? allBorrows.filter(
-        (borrow) =>
-          (borrow.userEmail || borrow.addedbyEmail) === session?.user?.email,
-      )
-    : [];
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
+      cache: "no-store",
+      headers: {
+        authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch borrows");
+    }
+
+    const allBorrows = await res.json();
+
+    borrows = Array.isArray(allBorrows)
+      ? allBorrows.filter(
+          (borrow) =>
+            (borrow.userEmail || borrow.addedbyEmail) === session?.user?.email,
+        )
+      : [];
+  } catch (error) {
+    console.error("Error fetching borrows:", error);
+    throw error;
+  }
 
   return (
     <section className="min-h-screen w-full bg-[#FFF7ED] py-10 transition-colors dark:bg-[#111827] sm:py-14">
