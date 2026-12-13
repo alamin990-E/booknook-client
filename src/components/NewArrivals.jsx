@@ -34,3 +34,4 @@ const NewArrivals = async () => {
 };
 
 export default NewArrivals;
+

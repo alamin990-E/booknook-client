@@ -94,7 +94,7 @@ const Navbar = () => {
           )}
 
           {/* Logo */}
-          <div className="min-w-0 sm:absolute sm:left-[40%] sm:-translate-x-1/2 md:static md:translate-x-0">
+          <div className="min-w-0 sm:static sm:translate-x-0 md:static md:translate-x-0">
             <Link
               href="/"
               className="font-heading flex items-center gap-1 font-bold tracking-tight"
