@@ -1,4 +1,3 @@
-
 import React from "react";
 import { notFound } from "next/navigation";
 import BookDetails from "@/components/BookDetails";
@@ -15,41 +14,39 @@ const getBook = async (id) => {
       },
     });
 
-    if (res.status === 404 || res.status === 400) {
-      notFound();
-    }
-
     if (!res.ok) {
-      notFound();
+      return null;
     }
 
     const contentType = res.headers.get("content-type") || "";
-
     if (!contentType.includes("application/json")) {
-      notFound();
+      return null;
     }
 
     const book = await res.json();
 
     if (!book || (!book._id && !book.id)) {
-      notFound();
+      return null;
     }
 
     return book;
   } catch (error) {
     console.error("Error fetching book:", error);
-    throw error;
+    return null;
   }
 };
 
 const BookDetailsPage = async ({ params }) => {
   const { id } = await params;
-
   const book = await getBook(id);
+
+  if (!book) {
+    notFound();
+  }
 
   return (
     <section className="min-h-screen px-4 py-10">
-      <title>{`BookNook | ${book.title}`}</title>
+      <title>{`BookNook | ${book.title || "Book Details"}`}</title>
       <BookDetails book={book} />
     </section>
   );

@@ -13,7 +13,7 @@ const BookDetails = ({ book }) => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [availableCopies, setAvailableCopies] = useState(
-    book?.totalCopies
+    book?.totalCopies ?? 0,
   );
 
   const formatShortDate = (dateObj) =>
@@ -39,14 +39,13 @@ const BookDetails = ({ book }) => {
 
     const borrowDate = formatShortDate(new Date());
     const returnDate = formatShortDate(
-      new Date(new Date().setDate(new Date().getDate() + 10))
+      new Date(new Date().setDate(new Date().getDate() + 10)),
     );
 
     try {
-     
-      const token = await getTokenFormClient()
-      
-       // fetch borrow api
+      const token = await getTokenFormClient();
+
+      // fetch borrow api
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
         method: "POST",
         headers: {
@@ -102,14 +101,20 @@ const BookDetails = ({ book }) => {
           {/* Book Image */}
           <div className="flex w-full justify-center">
             <div className="w-full max-w-65 overflow-hidden rounded-xl bg-slate-100 shadow-md dark:bg-slate-800 sm:max-w-xs md:max-w-sm">
-              <Image
-                src={book.image}
-                alt={book.title}
-                width={500}
-                height={650}
-                className="h-75 w-full object-cover sm:h-95 md:h-115 lg:h-125"
-                priority
-              />
+              {book?.image ? (
+                <Image
+                  src={book.image}
+                  alt={book.title || "Book cover"}
+                  width={500}
+                  height={650}
+                  className="h-75 w-full object-cover sm:h-95 md:h-115 lg:h-125"
+                  priority
+                />
+              ) : (
+                <div className="flex h-75 w-full items-center justify-center text-sm text-slate-500 sm:h-95 md:h-115 lg:h-125">
+                  No Image Available
+                </div>
+              )}
             </div>
           </div>
 
@@ -186,7 +191,7 @@ const BookDetails = ({ book }) => {
               className="custom-btn btn-original mt-6 w-full px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:mt-8 sm:px-6 sm:text-base"
               onClick={() => document.getElementById("my_modal_5")?.showModal()}
             >
-              { handleBorrowText()}
+              {handleBorrowText()}
             </button>
 
             <dialog
@@ -250,7 +255,9 @@ const BookDetails = ({ book }) => {
                   <div className="modal-action mt-5 sm:mt-6 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
                     <button
                       type="button"
-                      onClick={() => document.getElementById("my_modal_5")?.close()}
+                      onClick={() =>
+                        document.getElementById("my_modal_5")?.close()
+                      }
                       disabled={isLoading}
                       className="custom-btn font-normal bg-slate-100 text-xs sm:text-[15px] px-3 py-1.5 sm:px-4 sm:py-2 border border-transparent transition-colors hover:bg-slate-200/70 dark:hover:bg-slate-600 dark:bg-gray-600"
                     >
@@ -275,4 +282,3 @@ const BookDetails = ({ book }) => {
 };
 
 export default BookDetails;
-
