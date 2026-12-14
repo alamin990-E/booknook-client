@@ -12,7 +12,7 @@ export const metadata = {
 const Home = () => {
   return (
     <div>
-      <BannerSlider />
+      <BannerSlider></BannerSlider>
 
       <Suspense
         fallback={
@@ -21,11 +21,11 @@ const Home = () => {
           </div>
         }
       >
-        <NewArrivals />
+       <NewArrivals></NewArrivals>
       </Suspense>
 
-      <OurMission />
-      <HowToBorrow />
+      <OurMission></OurMission>
+      <HowToBorrow></HowToBorrow>
     </div>
   );
 };

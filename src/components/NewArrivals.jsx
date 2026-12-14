@@ -2,11 +2,30 @@ import React from "react";
 import Link from "next/link";
 import BookCard from "@/components/BookCard";
 
+const getBooks = async () => {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/books?limit=6`,
+      {
+        cache: "no-store",
+      },
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch books");
+    }
+
+    const books = await res.json();
+
+    return books;
+  } catch (error) {
+    console.error("Error fetching books:", error);
+    throw error;
+  }
+};
+
 const NewArrivals = async () => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books?limit=6`, {
-    cache: "no-store",
-  });
-  const books = await res.json();
+  const books = await getBooks();
 
   return (
     <section className="mx-auto my-15 w-full max-w-7xl">

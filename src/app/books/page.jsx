@@ -2,15 +2,26 @@ import BooksFilterList from "@/components/BooksFilterList";
 
 export const metadata = {
   title: "BookNook | All Books",
+  
+};
+
+const getBooks = async () => {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
+      cache: "no-store",
+    });
+
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching books:", error);
+    throw error;
+  }
 };
 
 const AllBooksPage = async () => {
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
-    cache: "no-store",
-   
-  });
-  const books = await res.json();
+ const books = await getBooks();
+
 
   return (
     <section className="mx-auto my-10 w-full max-w-7xl sm:my-12">

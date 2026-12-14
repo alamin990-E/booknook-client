@@ -10,13 +10,12 @@ export const metadata = {
   title: "BookNook | My Borrows",
 };
 
-const MyBorrowPage = async () => {
-  let borrows = [];
-
+const getBorrows = async () => {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
+
     const token = await getTokenFromServer();
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
@@ -26,26 +25,34 @@ const MyBorrowPage = async () => {
       },
     });
 
+
+
     if (!res.ok) {
+      console.log("STATUS:", res.status);
       throw new Error("Failed to fetch borrows");
     }
-
     const allBorrows = await res.json();
 
-    borrows = Array.isArray(allBorrows)
+    const borrows = Array.isArray(allBorrows)
       ? allBorrows.filter(
           (borrow) =>
             (borrow.userEmail || borrow.addedbyEmail) === session?.user?.email,
         )
       : [];
+
+    return borrows;
   } catch (error) {
     console.error("Error fetching borrows:", error);
     throw error;
   }
+};
+
+const MyBorrowPage = async () => {
+  const borrows = await getBorrows();
 
   return (
     <section className="min-h-screen w-full bg-[#FFF7ED] py-10 transition-colors dark:bg-[#111827] sm:py-14">
-      <div className="mx-auto max-w-7xl ">
+      <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-8 text-center">
           <h1 className="section-heading">My Borrows</h1>
@@ -54,7 +61,7 @@ const MyBorrowPage = async () => {
           </p>
         </div>
 
-        {/* Mobile View  */}
+        {/* Mobile View */}
         <div className="space-y-4 md:hidden">
           {borrows.length > 0 ? (
             borrows.map((borrow) => (
@@ -85,7 +92,7 @@ const MyBorrowPage = async () => {
           )}
         </div>
 
-        {/* Desktop Table  */}
+        {/* Desktop Table */}
         <div className="hidden overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900 md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-170 border-collapse text-left">
@@ -102,7 +109,6 @@ const MyBorrowPage = async () => {
               <tbody className="divide-y divide-slate-200/70 text-sm dark:divide-white/10">
                 {borrows.length > 0 ? (
                   borrows.map((borrow) => (
-                    // table row for desktop screens
                     <DesktopBorrowCard
                       key={borrow._id}
                       borrow={borrow}

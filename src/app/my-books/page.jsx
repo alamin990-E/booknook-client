@@ -8,23 +8,38 @@ export const metadata = {
   title: "BookNook | My Books",
 };
 
+const getBooks = async () => {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch books");
+    }
+
+    const allBooks = await res.json();
+
+    const books = Array.isArray(allBooks)
+      ? allBooks.filter(
+          (book) =>
+            (book.userEmail || book.addedbyEmail) === session?.user?.email,
+        )
+      : [];
+
+    return books;
+  } catch (error) {
+    console.error("Error fetching books:", error);
+    throw error;
+  }
+};
+
 const Mybookspage = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
-    cache: "no-store",
-  });
-  const allBooks = await res.json();
-
-
-const books = Array.isArray(allBooks)
-  ? allBooks.filter(
-      (book) =>
-        (book.userEmail || book.addedbyEmail) === session?.user?.email
-    )
-  : [];
+  const books = await getBooks();
 
   return (
     <section className="mx-auto my-10 w-full max-w-7xl sm:my-12">
