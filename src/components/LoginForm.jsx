@@ -160,7 +160,11 @@ const LoginForm = () => {
         <p className="mt-5 text-center text-xs text-slate-600 sm:mt-6 sm:text-sm dark:text-slate-400">
           Don&apos;t have an account?{" "}
           <Link
-            href="/register"
+            href={
+              callbackUrl !== "/"
+                ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}`
+                : "/register"
+            }
             className="font-semibold text-[#F97316] hover:underline"
           >
             Register

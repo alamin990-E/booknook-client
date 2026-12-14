@@ -1,6 +1,6 @@
 # BookNook
 
-**Live Site URL:**https://booknook-client-brown-mu.vercel.app
+**Live Site URL:** https://booknook-client-brown-mu.vercel.app
 
 BookNook is a small online library web application where users can browse all books, add new books, borrow books for a few days, and return them easily.
 

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
@@ -12,6 +12,13 @@ const Register = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const loginUrl =
+    callbackUrl !== "/"
+      ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+      : "/login";
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -38,7 +45,7 @@ const Register = () => {
 
       const { data, error } = await authClient.signUp.email({
         ...user,
-        callbackURL: "/login",
+        callbackURL: loginUrl,
       });
 
       if (error) {
@@ -51,7 +58,7 @@ const Register = () => {
 
       if (data) {
         toast.success("Account created successfully! Please log in.");
-        router.push("/login");
+        router.push(loginUrl);
       }
     } catch (error) {
       toast.error("Something went wrong! Please try again.");
@@ -63,7 +70,7 @@ const Register = () => {
   const handleGoogleLogin = async () => {
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: callbackUrl,
     });
   };
 
@@ -191,7 +198,7 @@ const Register = () => {
         <p className="mt-5 text-center text-xs text-slate-600 sm:mt-6 sm:text-sm dark:text-slate-400">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={loginUrl}
             className="font-semibold text-[#F97316] hover:underline"
           >
             Login
