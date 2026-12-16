@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { RiStackedView } from "react-icons/ri";
+
 
 const BookDetails = ({ book }) => {
   const { data: session } = authClient.useSession();
