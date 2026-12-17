@@ -3,6 +3,7 @@ import MobileBorrowCard from "@/components/MobileBorrowCard";
 import { auth } from "@/lib/auth";
 import getTokenFromServer from "@/lib/getTokenFromServer";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import React from "react";
 
@@ -11,40 +12,40 @@ export const metadata = {
 };
 
 const getBorrows = async () => {
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-    const token = await getTokenFromServer();
+  const token = await getTokenFromServer();
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
-      cache: "no-store",
-      headers: {
-        authorization: `Bearer ${token}`,
-      },
-    });
-
-
-
-    if (!res.ok) {
-      console.log("STATUS:", res.status);
-      throw new Error("Failed to fetch borrows");
-    }
-    const allBorrows = await res.json();
-
-    const borrows = Array.isArray(allBorrows)
-      ? allBorrows.filter(
-          (borrow) =>
-            (borrow.userEmail || borrow.addedbyEmail) === session?.user?.email,
-        )
-      : [];
-
-    return borrows;
-  } catch (error) {
-    console.error("Error fetching borrows:", error);
-    throw error;
+  if (!session?.user?.email || !token) {
+    redirect("/login?callbackUrl=%2Fmy-borrows");
   }
+
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/borrows`, {
+    cache: "no-store",
+    headers: {
+      authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (res.status === 401) {
+    redirect("/login?callbackUrl=%2Fmy-borrows");
+  }
+
+  if (!res.ok) {
+    console.log("STATUS:", res.status);
+    throw new Error(`Failed to fetch borrows (${res.status})`);
+  }
+
+  const allBorrows = await res.json();
+
+  return Array.isArray(allBorrows)
+    ? allBorrows.filter(
+        (borrow) =>
+          (borrow.userEmail || borrow.addedbyEmail) === session.user.email,
+      )
+    : [];
 };
 
 const MyBorrowPage = async () => {
