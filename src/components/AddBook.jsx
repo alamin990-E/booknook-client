@@ -6,93 +6,83 @@ import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import getTokenFormClient from "@/lib/getTokenFormClient";
 
+
 const AddBook = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
 
-  const [imageFile, setImageFile] = useState(null);
   const [previewImage, setPreviewImage] = useState("");
+  
+// preview of image 
+const handleImageChange = (e) => {
+  const file = e.target.files?.[0];
+  setPreviewImage(file ? URL.createObjectURL(file) : "");
+};
 
-  // preview of image
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0] || null;
-    setImageFile(file);
-    setPreviewImage(file ? URL.createObjectURL(file) : "");
-  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ 
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      if (!imageFile) {
-        toast.error("Please select a book cover image!");
-        return;
-      }
+  try {
+    // collect form data
+    const formDataEntries = new FormData(e.target);
+    const data = Object.fromEntries(formDataEntries.entries());
 
-      if (!process.env.NEXT_PUBLIC_IMGBB_API_KEY) {
-        toast.error("ImgBB API key missing!");
-        return;
-      }
+    // convert totalCopies string to number
+    data.totalCopies = Number(data.totalCopies);
 
-      // collect form data
-      const formDataEntries = new FormData(e.target);
-      const data = Object.fromEntries(formDataEntries.entries());
+    // send image to imgbb
+    const imageData = new FormData();
+    imageData.append("image", data.image);
 
-      // convert totalCopies string to number
-      data.totalCopies = Number(data.totalCopies);
-      data.userName = user?.name || data.userName || "";
-      data.userEmail = user?.email || data.userEmail || "";
-
-      // send image to imgbb using actual file
-      const imageData = new FormData();
-      imageData.append("image", imageFile);
-
-      const imageResponse = await fetch(
-        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-        {
-          method: "POST",
-          body: imageData,
-        }
-      );
-
-      const imageResult = await imageResponse.json();
-
-      // check image upload
-      if (!imageResponse.ok || !imageResult.success) {
-        toast.error(imageResult?.error?.message || "Image upload failed!");
-        return;
-      }
-
-      const token = await getTokenFormClient();
-
-      // fetch book api
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
+    const imageResponse = await fetch(
+      `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+      {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          ...data,
-          image: imageResult.data.url,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (res.ok && result.insertedId) {
-        toast.success("Book added successfully!");
-        setImageFile(null);
-        setPreviewImage("");
-        e.target.reset();
-      } else {
-        toast.error(result?.message || "Failed to add book!");
+        body: imageData,
       }
-    } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong!");
+    );
+
+    const imageResult = await imageResponse.json();
+
+    // check iamge upload
+    if (!imageResponse.ok || !imageResult.success) {
+      toast.error("Image upload failed!");
+      return;
     }
-  };
+
+    const token = await getTokenFormClient();
+
+    // fetch book api
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        ...data,
+        image: imageResult.data.url,
+      }),
+    });
+
+    const result = await res.json();
+
+    
+    if (res.ok && result.insertedId) {
+      toast.success("Book added successfully!");
+      setPreviewImage("");
+      e.target.reset();
+    } else {
+      toast.error("Failed to add book!");
+    }
+  } catch (error) {
+    console.error(error);
+    toast.error("Something went wrong!");
+  }
+};
+
 
   return (
     <section className="mx-auto my-10 w-full max-w-3xl px-4 sm:my-12">
@@ -198,7 +188,7 @@ const AddBook = () => {
                 name="image"
                 accept="image/*"
                 onChange={handleImageChange}
-                className="file-input rounded-[7px] h-11 w-full border border-slate-300 bg-white p-0 text-sm text-slate-700 file:mr-4 file:h-full file:cursor-pointer file:border-0 file:bg-[#F97316] file:px-4 file:font-medium file:text-white dark:border-white/15 dark:bg-[#131C31] dark:text-slate-200"
+             className="file-input rounded-[7px] h-11 w-full border border-slate-300 bg-white p-0 text-sm text-slate-700 file:mr-4 file:h-full file:cursor-pointer file:border-0 file:bg-[#F97316] file:px-4 file:font-medium file:text-white dark:border-white/15 dark:bg-[#131C31] dark:text-slate-200"
               />
             </div>
 
