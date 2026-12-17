@@ -14,27 +14,31 @@ const getBooks = async () => {
       headers: await headers(),
     });
 
+    const userEmail = session?.user?.email;
+    if (!userEmail) {
+      return [];
+    }
+
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
       cache: "no-store",
     });
 
     if (!res.ok) {
-      throw new Error("Failed to fetch books");
+      return [];
     }
 
     const allBooks = await res.json();
 
-    const books = Array.isArray(allBooks)
-      ? allBooks.filter(
-          (book) =>
-            (book.userEmail || book.addedbyEmail) === session?.user?.email,
-        )
-      : [];
+    if (!Array.isArray(allBooks)) {
+      return [];
+    }
 
-    return books;
+    return allBooks.filter(
+      (book) => (book.userEmail || book.addedbyEmail) === userEmail,
+    );
   } catch (error) {
     console.error("Error fetching books:", error);
-    throw error;
+    return [];
   }
 };
 
