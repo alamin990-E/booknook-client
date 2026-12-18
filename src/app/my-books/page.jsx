@@ -1,6 +1,7 @@
 import MyBookCard from "@/components/MyBookCard";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import React from "react";
 
@@ -16,7 +17,7 @@ const getBooks = async () => {
 
     const userEmail = session?.user?.email;
     if (!userEmail) {
-      return [];
+      redirect("/login?callbackUrl=%2Fmy-books");
     }
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
@@ -37,6 +38,9 @@ const getBooks = async () => {
       (book) => (book.userEmail || book.addedbyEmail) === userEmail,
     );
   } catch (error) {
+    if (error?.digest?.startsWith?.("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.error("Error fetching books:", error);
     return [];
   }
