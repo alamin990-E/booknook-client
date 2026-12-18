@@ -1,5 +1,5 @@
 import React from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import BookDetails from "@/components/BookDetails";
 import getTokenFromServer from "@/lib/getTokenFromServer";
 
@@ -7,12 +7,20 @@ const getBook = async (id) => {
   try {
     const token = await getTokenFromServer();
 
+    if (!token) {
+      redirect(`/login?callbackUrl=${encodeURIComponent(`/books/${id}`)}`);
+    }
+
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books/${id}`, {
       cache: "no-store",
       headers: {
         authorization: `Bearer ${token}`,
       },
     });
+
+    if (res.status === 401) {
+      redirect(`/login?callbackUrl=${encodeURIComponent(`/books/${id}`)}`);
+    }
 
     if (!res.ok) {
       return null;
@@ -31,6 +39,9 @@ const getBook = async (id) => {
 
     return book;
   } catch (error) {
+    if (error?.digest?.startsWith?.("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.error("Error fetching book:", error);
     return null;
   }
