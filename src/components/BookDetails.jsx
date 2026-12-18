@@ -5,8 +5,6 @@ import Image from "next/image";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-
-
 const BookDetails = ({ book }) => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
@@ -184,15 +182,26 @@ const BookDetails = ({ book }) => {
               </div>
             </div>
 
-            {/* Borrow Button with modals activity */}
-            <button
-              type="button"
-              disabled={availableCopies < 1}
-              className="custom-btn btn-original mt-6 w-full px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:mt-8 sm:px-6 sm:text-base"
-              onClick={() => document.getElementById("my_modal_5")?.showModal()}
-            >
-              {handleBorrowText()}
-            </button>
+            {/* Borrow Button with modals activity & Return to All Books button */}
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-3.5">
+              <button
+                type="button"
+                disabled={availableCopies < 1}
+                className="custom-btn btn-original w-full px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1 sm:px-6 sm:text-base"
+                onClick={() =>
+                  document.getElementById("my_modal_5")?.showModal()
+                }
+              >
+                {handleBorrowText()}
+              </button>
+
+              <Link
+                href="/books"
+                className="custom-btn btn-outline-custom w-full px-5 py-3 text-sm sm:w-auto sm:shrink-0 sm:px-6 sm:text-base"
+              >
+                Return to All Books
+              </Link>
+            </div>
 
             <dialog
               id="my_modal_5"
