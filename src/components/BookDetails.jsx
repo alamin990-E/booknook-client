@@ -74,7 +74,7 @@ const BookDetails = ({ book }) => {
       }
 
       if (res.ok && result.insertedId) {
-        toast.success(`${bookTitle} borrowed successfully!`);
+        toast.success(`${book?.title || "Book"} borrowed successfully!`);
 
         if (availableCopies > 0) {
           setAvailableCopies(availableCopies - 1);
