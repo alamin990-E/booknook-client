@@ -27,7 +27,7 @@ try {
       
 
       if (res.ok) {
-        toast.success("Book deleted successfully!");
+        toast.success(`${book.title} deleted successfully!`);
         handleCloseModal();
         router.refresh();
       } else {

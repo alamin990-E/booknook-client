@@ -89,7 +89,7 @@ const EditMyBookButton = ({ book}) => {
   
 
       if (res.ok) {
-        toast.success("Book updated successfully!");
+        toast.success(`${book.title} updated successfully!`);
         handleCloseModal();
         router.refresh();
       } else {

@@ -30,7 +30,7 @@ const DesktopBorrowCard = ({ borrow }) => {
       }
 
       if (data.deletedCount > 0) {
-        toast.success("Book returned successfully!");
+        toast.success(`${borrow.bookTitle} returned successfully!`);
         router.refresh();
       } else {
         toast.error(data.message || "Failed to return book");
