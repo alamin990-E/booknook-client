@@ -6,83 +6,85 @@ import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 import getTokenFormClient from "@/lib/getTokenFormClient";
 
-
 const AddBook = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
 
   const [previewImage, setPreviewImage] = useState("");
-  
-// preview of image 
-const handleImageChange = (e) => {
-  const file = e.target.files?.[0];
-  setPreviewImage(file ? URL.createObjectURL(file) : "");
-};
+  const [loading, setLoading] = useState(false);
 
+  // preview of image
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    setPreviewImage(file ? URL.createObjectURL(file) : "");
+  };
 
- 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (loading) return;
 
-  try {
-    // collect form data
-    const formDataEntries = new FormData(e.target);
-    const data = Object.fromEntries(formDataEntries.entries());
+    const form = e.currentTarget;
+    setLoading(true);
 
-    // convert totalCopies string to number
-    data.totalCopies = Number(data.totalCopies);
+    try {
+      // collect form data
+      const formDataEntries = new FormData(form);
+      const data = Object.fromEntries(formDataEntries.entries());
 
-    // send image to imgbb
-    const imageData = new FormData();
-    imageData.append("image", data.image);
+      // convert totalCopies string to number
+      data.totalCopies = Number(data.totalCopies);
 
-    const imageResponse = await fetch(
-      `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-      {
-        method: "POST",
-        body: imageData,
+      // send image to imgbb
+      const imageData = new FormData();
+      imageData.append("image", data.image);
+
+      const imageResponse = await fetch(
+        `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+        {
+          method: "POST",
+          body: imageData,
+        }
+      );
+
+      const imageResult = await imageResponse.json();
+
+      // check iamge upload
+      if (!imageResponse.ok || !imageResult.success) {
+        toast.error("Image upload failed!");
+        return;
       }
-    );
 
-    const imageResult = await imageResponse.json();
+      const token = await getTokenFormClient();
 
-    // check iamge upload
-    if (!imageResponse.ok || !imageResult.success) {
-      toast.error("Image upload failed!");
-      return;
+      // fetch book api
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...data,
+          image: imageResult.data.url,
+        }),
+      });
+
+      const result = await res.json();
+
+      if (res.ok && result.insertedId) {
+        toast.success("Book added successfully!");
+        setPreviewImage("");
+        form.reset();
+      } else {
+        toast.error("Failed to add book!");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong!");
+    } finally {
+      setLoading(false);
     }
-
-    const token = await getTokenFormClient();
-
-    // fetch book api
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/books`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        ...data,
-        image: imageResult.data.url,
-      }),
-    });
-
-    const result = await res.json();
-
-    
-    if (res.ok && result.insertedId) {
-      toast.success("Book added successfully!");
-      setPreviewImage("");
-      e.target.reset();
-    } else {
-      toast.error("Failed to add book!");
-    }
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong!");
-  }
-};
-
+  };
 
   return (
     <section className="mx-auto my-10 w-full max-w-3xl px-4 sm:my-12">
@@ -188,7 +190,7 @@ const handleSubmit = async (e) => {
                 name="image"
                 accept="image/*"
                 onChange={handleImageChange}
-             className="file-input rounded-[7px] h-11 w-full border border-slate-300 bg-white p-0 text-sm text-slate-700 file:mr-4 file:h-full file:cursor-pointer file:border-0 file:bg-[#F97316] file:px-4 file:font-medium file:text-white dark:border-white/15 dark:bg-[#131C31] dark:text-slate-200"
+                className="file-input rounded-[7px] h-11 w-full border border-slate-300 bg-white p-0 text-sm text-slate-700 file:mr-4 file:h-full file:cursor-pointer file:border-0 file:bg-[#F97316] file:px-4 file:font-medium file:text-white dark:border-white/15 dark:bg-[#131C31] dark:text-slate-200"
               />
             </div>
 
@@ -252,9 +254,10 @@ const handleSubmit = async (e) => {
           {/* Button */}
           <button
             type="submit"
-            className="custom-btn btn-original w-full py-3 text-sm"
+            disabled={loading}
+            className="custom-btn btn-original w-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Add Book
+            {loading ? "Adding Book..." : "Add Book"}
           </button>
         </form>
       </div>
